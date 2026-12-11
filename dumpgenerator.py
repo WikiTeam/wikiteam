@@ -1839,35 +1839,23 @@ def getParameters(params=[]):
             print 'Error in API. Please, provide a correct path to API'
             sys.exit(1)
 
-    if index and checkIndex(
-            index=index,
-            cookies=args.cookies,
-            session=session):
-        print 'index.php is OK'
-    else:
-        index = index2
-        if index and index.startswith('//'):
-            index = args.wiki.split('//')[0] + index
+    if index2 and index2.startswith('//'):
+        index2 = urlparse(api).scheme + ':' + index2
+    candidates = [index, index2] if args.index else [index2, index]
+    candidates.append(index2.rsplit('/', 1)[0] if index2 else None)
+    for index in candidates:
         if index and checkIndex(
                 index=index,
                 cookies=args.cookies,
                 session=session):
             print 'index.php is OK'
-        else:
-            try:
-                index = '/'.join(index.split('/')[:-1])
-            except AttributeError:
-                index = None
-            if index and checkIndex(
-                    index=index,
-                    cookies=args.cookies,
-                    session=session):
-                print 'index.php is OK'
-            else:
-                print 'Error in index.php.'
-                if not args.xmlrevisions:
-                    print 'Please, provide a correct path to index.php or use --xmlrevisions. Terminating.'
-                    sys.exit(1)
+            break
+    else:
+        print 'Error in index.php.'
+        if not args.xmlrevisions:
+            print ('Please, provide a correct path to index.php or use '
+                   '--xmlrevisions. Terminating.')
+            sys.exit(1)
 
     # check user and pass (one requires both)
     if (args.user and not args.password) or (args.password and not args.user):
