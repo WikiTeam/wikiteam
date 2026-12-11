@@ -80,11 +80,17 @@ def main():
         # Uncomment what above and add --delay=60 in the dumpgenerator.py calls below for broken wiki farms
         # such as editthis.info, wiki-site.com, wikkii (adjust the value as needed;
         # typically they don't provide any crawl-delay value in their robots.txt).
-        if started and wikidir: #then resume
+        command = ['python2', 'dumpgenerator.py', '--api={}'.format(wiki),
+                   '--xml', '--images']
+        if started:
             print 'Resuming download, using directory', wikidir
-            subprocess.call(['python2', 'dumpgenerator.py', '--api={}'.format(wiki), '--xml', '--images', '--resume', '--path={}'.format(wikidir)], shell=False)
-        else: #download from scratch
-            subprocess.call(['python2', 'dumpgenerator.py', '--api={}'.format(wiki), '--xml', '--images'], shell=False)
+            command.extend(['--resume', '--path={}'.format(wikidir)])
+        status = subprocess.call(command, shell=False)
+        if status != 0:
+            print 'Dump failed with exit code %d; skipping compression.' % (
+                status)
+            continue
+        if not started:
             started = True
             #save wikidir now
             for f in os.listdir('.'):
